@@ -26,16 +26,25 @@ export function LoginScreen() {
     setBusy(true);
     setMessage(null);
 
-    const { data, error } =
-      mode === 'signin'
-        ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
-        : await supabase.auth.signUp({ email: email.trim(), password });
+    try {
+      const { data, error } =
+        mode === 'signin'
+          ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
+          : await supabase.auth.signUp({ email: email.trim(), password });
 
-    setBusy(false);
-    if (error) {
-      setMessage(error.message);
-    } else if (mode === 'signup' && !data.session) {
-      setMessage('Account created. Check your email to confirm, then sign in.');
+      if (error) {
+        setMessage(
+          error.message.includes('rate limit')
+            ? 'Too many confirmation emails. Turn off "Confirm email" in Supabase → Authentication → Email, or wait an hour.'
+            : error.message
+        );
+      } else if (mode === 'signup' && !data.session) {
+        setMessage('Account created. Check your email to confirm, then sign in.');
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Network error. Check your connection.');
+    } finally {
+      setBusy(false);
     }
   };
 
