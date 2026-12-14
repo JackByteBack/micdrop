@@ -10,6 +10,10 @@ if (!url || !anonKey) {
   throw new Error('Missing EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_ANON_KEY. Copy .env.example to .env.');
 }
 
+if (url.includes('your-project') || anonKey === 'your-anon-key') {
+  throw new Error('Fill in the real Supabase URL and anon key in .env, then restart with: npx expo start -c');
+}
+
 export const supabase = createClient(url, anonKey, {
   auth: {
     storage: AsyncStorage,
