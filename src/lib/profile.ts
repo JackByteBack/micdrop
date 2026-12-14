@@ -1,4 +1,5 @@
 import type { ImagePickerAsset } from 'expo-image-picker';
+import { File } from 'expo-file-system';
 
 import { supabase } from '@/lib/supabase';
 
@@ -52,17 +53,12 @@ export async function uploadAvatar(userId: string, asset: ImagePickerAsset): Pro
   const extension = mimeType.split('/')[1] ?? 'jpg';
   const path = `${userId}/avatar-${Date.now()}.${extension}`;
 
-  // React Native FormData with a file part; supabase storage-js accepts FormData.
-  const form = new FormData();
-  form.append('file', {
-    uri: asset.uri,
-    name: `avatar.${extension}`,
-    type: mimeType,
-  } as unknown as Blob);
+  // expo/fetch cannot encode RN FormData file parts, so send raw bytes.
+  const bytes = await new File(asset.uri).arrayBuffer();
 
   const { error } = await supabase.storage
     .from('avatars')
-    .upload(path, form, { contentType: mimeType, upsert: true });
+    .upload(path, bytes, { contentType: mimeType, upsert: true });
 
   if (error) throw new Error(error.message);
 
