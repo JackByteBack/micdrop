@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View }
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CreateRoomSheet } from '@/components/create-room-sheet';
+import { RoomModal } from '@/components/room-modal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
@@ -19,6 +20,7 @@ export default function HomeScreen() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<RoomCategory | 'All'>('All');
   const [creating, setCreating] = useState(false);
+  const [openRoom, setOpenRoom] = useState<Room | null>(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -117,26 +119,31 @@ export default function HomeScreen() {
           ) : (
             <View style={styles.list}>
               {visibleRooms.map((room) => (
-                <ThemedView key={room.id} type="backgroundElement" style={styles.card}>
-                  <View style={styles.cardTop}>
-                    <ThemedText type="default" style={styles.cardTitle} numberOfLines={1}>
-                      {room.title}
-                    </ThemedText>
-                    <View style={[styles.tag, { backgroundColor: theme.accentSoft }]}>
-                      <ThemedText type="small" style={{ color: theme.accent }}>
-                        {room.category}
+                <Pressable
+                  key={room.id}
+                  onPress={() => setOpenRoom(room)}
+                  style={({ pressed }) => pressed && styles.pressed}>
+                  <ThemedView type="backgroundElement" style={styles.card}>
+                    <View style={styles.cardTop}>
+                      <ThemedText type="default" style={styles.cardTitle} numberOfLines={1}>
+                        {room.title}
                       </ThemedText>
+                      <View style={[styles.tag, { backgroundColor: theme.accentSoft }]}>
+                        <ThemedText type="small" style={{ color: theme.accent }}>
+                          {room.category}
+                        </ThemedText>
+                      </View>
                     </View>
-                  </View>
-                  {room.description ? (
-                    <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-                      {room.description}
+                    {room.description ? (
+                      <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+                        {room.description}
+                      </ThemedText>
+                    ) : null}
+                    <ThemedText type="small" themeColor="textSecondary">
+                      Hosted by {room.owner?.nickname ?? 'someone'}
                     </ThemedText>
-                  ) : null}
-                  <ThemedText type="small" themeColor="textSecondary">
-                    Hosted by {room.owner?.nickname ?? 'someone'}
-                  </ThemedText>
-                </ThemedView>
+                  </ThemedView>
+                </Pressable>
               ))}
             </View>
           )}
@@ -151,6 +158,8 @@ export default function HomeScreen() {
           onCreated={() => void load()}
         />
       ) : null}
+
+      <RoomModal room={openRoom} onClose={() => setOpenRoom(null)} />
     </ThemedView>
   );
 }
@@ -222,6 +231,9 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: Spacing.two,
+  },
+  pressed: {
+    opacity: 0.8,
   },
   card: {
     gap: Spacing.one,
