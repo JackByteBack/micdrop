@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,14 +24,14 @@ export function CreateRoomSheet({ visible, ownerId, onClose, onCreated }: Props)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!visible) return;
+  const close = () => {
     setTitle('');
     setCategory('Music');
     setDescription('');
     setBusy(false);
     setError(null);
-  }, [visible]);
+    onClose();
+  };
 
   const submit = async () => {
     if (!title.trim()) {
@@ -43,7 +43,7 @@ export function CreateRoomSheet({ visible, ownerId, onClose, onCreated }: Props)
     try {
       await createRoom(ownerId, { title, category, description });
       onCreated();
-      onClose();
+      close();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not create the room.');
     } finally {
@@ -52,15 +52,15 @@ export function CreateRoomSheet({ visible, ownerId, onClose, onCreated }: Props)
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={busy ? undefined : onClose} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={busy ? undefined : close} />
         <ThemedView
           type="backgroundElement"
           style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.three }]}>
           <View style={styles.heading}>
             <ThemedText type="subtitle">Create room</ThemedText>
-            <Pressable onPress={onClose} disabled={busy} hitSlop={12}>
+            <Pressable onPress={close} disabled={busy} hitSlop={12}>
               <ThemedText type="smallBold" themeColor="textSecondary">
                 Close
               </ThemedText>

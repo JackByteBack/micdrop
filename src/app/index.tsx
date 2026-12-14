@@ -23,9 +23,11 @@ export default function HomeScreen() {
   const [openRoom, setOpenRoom] = useState<Room | null>(null);
 
   const load = useCallback(() => {
-    setError(null);
     return listRooms()
-      .then(setRooms)
+      .then((rows) => {
+        setError(null);
+        setRooms(rows);
+      })
       .catch((e) => setError(e instanceof Error ? e.message : 'Could not load rooms.'))
       .finally(() => setLoading(false));
   }, []);
