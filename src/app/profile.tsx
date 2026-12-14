@@ -1,13 +1,16 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { supabase, useAuth } from '@/lib/supabase';
 
 export default function ProfileScreen() {
   const theme = useTheme();
+  const { session } = useAuth();
+  const initial = session?.user.email?.[0]?.toUpperCase() ?? 'V';
 
   return (
     <ThemedView style={styles.container}>
@@ -19,14 +22,25 @@ export default function ProfileScreen() {
         <ThemedView type="backgroundElement" style={styles.profileCard}>
           <View style={[styles.avatar, { backgroundColor: theme.accentSoft }]}>
             <ThemedText type="subtitle" style={{ color: theme.accent }}>
-              V
+              {initial}
             </ThemedText>
           </View>
-          <ThemedText type="default">Guest</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" style={styles.emptyHint}>
-            Sign in and set up your profile in the next steps.
+          <ThemedText type="default">{session?.user.email ?? 'Guest'}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
+            Nickname, avatar and bio arrive in the next step.
           </ThemedText>
         </ThemedView>
+
+        <Pressable
+          onPress={() => void supabase.auth.signOut()}
+          style={({ pressed }) => [
+            styles.signOut,
+            { borderColor: theme.backgroundSelected, opacity: pressed ? 0.7 : 1 },
+          ]}>
+          <ThemedText type="smallBold" themeColor="textSecondary">
+            Sign out
+          </ThemedText>
+        </Pressable>
       </SafeAreaView>
     </ThemedView>
   );
@@ -61,7 +75,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emptyHint: {
+  hint: {
     textAlign: 'center',
+  },
+  signOut: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: Spacing.three,
+    paddingVertical: Spacing.three,
+    alignItems: 'center',
   },
 });
